@@ -32,59 +32,82 @@ public class AnalyzeArticleServiceImpl implements ArticleAnaliseService{
     private final ServiceUrls serviceUrls;
     @Override
     public void AnalyzeArticle() {
-    List<Article> matchedArticles = articleRepository.findByProcessingStatus(ProcessingStatus.MATCHED);
-    for (Article article : matchedArticles) {
+        AnalyzeArticles(articleRepository.findByProcessingStatus(ProcessingStatus.MATCHED));
+    }
+
+    @Override
+    public void AnalyzeArticles(List<Article> articles) {
+        // każdy artykuł osobno — wolny/padnięty LLM na jednym nie przerywa reszty
+        for (Article article : articles) {
+            try {
+                analyzeOneArticle(article);
+            } catch (Exception e) {
+                System.err.println("Analyze failed for article " + article.getId() + ": " + e.getMessage());
+            }
+        }
+    }
+
+    private void analyzeOneArticle(Article article) {
         List<ArticleCompanyLink> links = articleCompanyLinkRepository.findByArticleId(article.getId());
-        if (links.isEmpty()) continue;
+        if (links.isEmpty()) return;
 
-        List<SentimentCompanyDto> companies = new ArrayList<>();
-        for (ArticleCompanyLink link : links) {
-            MatchingCompanyDto company = webClient.get()
-                    .uri(serviceUrls.getCompany() + "/api/v1/company/matching/" + link.getCompanyId())
-                    .retrieve()
-                    .bodyToMono(MatchingCompanyDto.class)
-                    .retryWhen(Retry.backoff(3, Duration.ofSeconds(2))
-                            .filter(WebClientRequestException.class::isInstance))
-                    .block();
+        // Grupujemy po spółce: jedna analiza na spółkę, wynik na wszystkie jej linki.
+        // Przetwarzamy i ZAPISUJEMY spółka po spółce — płynny postęp + odporność
+        // (awaria/wolny LLM na jednej spółce nie przerywa reszty artykułu).
+        Map<UUID, List<ArticleCompanyLink>> byCompany = links.stream()
+                .collect(Collectors.groupingBy(ArticleCompanyLink::getCompanyId));
 
-            SentimentCompanyDto companyDto = new SentimentCompanyDto();
-            companyDto.setCompanyId(company.getId());
-            companyDto.setName(company.getName());
-            companyDto.setTicker(company.getTicker());
-            String phrase = link.getMatchedPhrase() == null ? company.getName() : link.getMatchedPhrase();
-            companyDto.setEvidence(getTextToAnalyze(article, phrase));
-            companies.add(companyDto);
+        for (Map.Entry<UUID, List<ArticleCompanyLink>> entry : byCompany.entrySet()) {
+            try {
+                MatchingCompanyDto company = webClient.get()
+                        .uri(serviceUrls.getCompany() + "/api/v1/company/matching/" + entry.getKey())
+                        .retrieve()
+                        .bodyToMono(MatchingCompanyDto.class)
+                        .retryWhen(Retry.backoff(3, Duration.ofSeconds(2))
+                                .filter(WebClientRequestException.class::isInstance))
+                        .block();
+
+                List<ArticleCompanyLink> companyLinks = entry.getValue();
+                SentimentCompanyDto companyDto = new SentimentCompanyDto();
+                companyDto.setCompanyId(company.getId());
+                companyDto.setName(company.getName());
+                companyDto.setTicker(company.getTicker());
+                String phrase = companyLinks.get(0).getMatchedPhrase() == null
+                        ? company.getName() : companyLinks.get(0).getMatchedPhrase();
+                companyDto.setEvidence(getTextToAnalyze(article, phrase));
+
+                CompanySentimentRequestDto request = new CompanySentimentRequestDto();
+                request.setArticleId(article.getId());
+                request.setTitle(article.getTitle());
+                request.setSummary(article.getSummary());
+                request.setContent(article.getContent());
+                request.setCompanies(List.of(companyDto));
+
+                CompanySentimentResponseDto response = webClient.post()
+                        .uri(serviceUrls.getAnalysis() + "/api/v1/company-sentiment")
+                        .bodyValue(request)
+                        .retrieve()
+                        .bodyToMono(CompanySentimentResponseDto.class)
+                        .retryWhen(Retry.backoff(3, Duration.ofSeconds(2))
+                                .filter(WebClientRequestException.class::isInstance))
+                        .block();
+
+                if (response != null && !response.getResults().isEmpty()) {
+                    SentimentResultDto result = response.getResults().get(0);
+                    for (ArticleCompanyLink link : companyLinks) {
+                        link.setSentiment(result.getSentiment());
+                        link.setRationale(result.getReason());
+                    }
+                    articleCompanyLinkRepository.saveAll(companyLinks); // zapis przyrostowy
+                }
+            } catch (Exception e) {
+                System.err.println("Sentiment failed for company " + entry.getKey()
+                        + " in article " + article.getId() + ": " + e.getMessage());
+            }
         }
-
-        CompanySentimentRequestDto request = new CompanySentimentRequestDto();
-        request.setArticleId(article.getId());
-        request.setTitle(article.getTitle());
-        request.setSummary(article.getSummary());
-        request.setContent(article.getContent());
-        request.setCompanies(companies);
-
-        CompanySentimentResponseDto response = webClient.post()
-                .uri(serviceUrls.getAnalysis() + "/api/v1/company-sentiment")
-                .bodyValue(request)
-                .retrieve()
-                .bodyToMono(CompanySentimentResponseDto.class)
-                .retryWhen(Retry.backoff(3, Duration.ofSeconds(2))
-                        .filter(WebClientRequestException.class::isInstance))
-                .block();
-
-        Map<UUID, Sentiment> sentimentByCompany = response.getResults().stream()
-                .collect(Collectors.toMap(SentimentResultDto::getCompanyId, SentimentResultDto::getSentiment));
-
-        for (ArticleCompanyLink link : links) {
-            Sentiment sentiment = sentimentByCompany.get(link.getCompanyId());
-            if (sentiment != null) link.setSentiment(sentiment);
-        }
-        articleCompanyLinkRepository.saveAll(links);
 
         article.setProcessingStatus(ProcessingStatus.PROCESSED);
         articleRepository.save(article);
-    }
-
     }
 
 

@@ -185,6 +185,9 @@
             <li class="article-row" (click)="openArticle(article)">
               <div class="article-title-wrap">
                 <span class="article-title">{{ article.articleTitle }}</span>
+                @if (article.rationale) {
+                  <span class="article-rationale">{{ article.rationale }}</span>
+                }
               </div>
               <div class="article-badges">
                 <span class="badge badge-sentiment"

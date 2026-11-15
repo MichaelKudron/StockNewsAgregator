@@ -1,0 +1,27 @@
+<div class="page">
+  <header class="head">
+    <h1 class="title">Ponowne przetwarzanie</h1>
+    <p class="sub">
+      Uzupełnia brakujące <strong>rationale</strong> (uzasadnienia sentymentu, Bielik) na wszystkich
+      artykułach, którym ich brakuje. Bezpiecznie — <strong>nie kasuje powiązań</strong>.
+    </p>
+  </header>
+
+  <div class="panel">
+    <button class="jazda-btn" (click)="jazda()" [disabled]="running()">
+      @if (running()) { <span class="dot-spin"></span> Uruchamiam… } @else { JAZDA }
+    </button>
+
+    @if (result()) {
+      <p class="msg ok">{{ result() }}</p>
+    }
+    @if (error()) {
+      <p class="msg err">Nie udało się uruchomić. Sprawdź, czy ArticleService działa.</p>
+    }
+
+    <p class="note">
+      Przebieg leci w tle na serwerze — ta strona nie czeka na koniec. Bielik ~20 s/wywołanie,
+      więc kilkanaście artykułów to kilka minut. Odświeżaj strony spółek, by widzieć postęp.
+    </p>
+  </div>
+</div>

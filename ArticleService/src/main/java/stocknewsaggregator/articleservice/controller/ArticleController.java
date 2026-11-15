@@ -5,8 +5,10 @@ import stocknewsaggregator.articleservice.dto.EntityDto.ArticleDto;
 import stocknewsaggregator.articleservice.dto.CompanyArticleDto;
 import stocknewsaggregator.articleservice.dto.FetchResponseDto;
 import stocknewsaggregator.articleservice.dto.LinkedCompanyDto;
+import stocknewsaggregator.articleservice.dto.ReprocessResultDto;
 import stocknewsaggregator.articleservice.dto.SentimentPointDto;
 import stocknewsaggregator.articleservice.dto.SummaryDto;
+import stocknewsaggregator.articleservice.service.reprocess.ReprocessService;
 import stocknewsaggregator.articleservice.dto.TrendingCompanyDto;
 import stocknewsaggregator.articleservice.service.Analysis.ArticleAnaliseService;
 import stocknewsaggregator.articleservice.service.article.ArticleService;
@@ -15,6 +17,7 @@ import stocknewsaggregator.articleservice.service.download.ArticleDownloadServic
 import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -31,6 +34,7 @@ public class ArticleController {
     private MatchingArticleCompanyService matchingArticleCompanyService;
     private ArticleService articleService;
     private ArticleAnaliseService articleAnaliseService;
+    private ReprocessService reprocessService;
     @GetMapping("/fetch/{hours}")
     public ResponseEntity<FetchResponseDto> fetchArticles(@PathVariable int hours) {
         FetchResponseDto fetchResponseDto = articleDownloadService.fetchArticles(hours);
@@ -61,6 +65,12 @@ public class ArticleController {
     public ResponseEntity analyseArticles() {
         articleAnaliseService.AnalyzeArticle();
         return ResponseEntity.ok().build();
+    }
+    // Bezpieczny backfill: uzupełnia brakujące rationale (re-analiza sentymentu Bielikiem)
+    // na istniejących powiązaniach. Nie kasuje linków, nie re-matchuje. Leci w tle.
+    @PostMapping("/reprocess")
+    public ResponseEntity<ReprocessResultDto> reprocess() {
+        return ResponseEntity.accepted().body(reprocessService.backfillMissingRationale());
     }
     @GetMapping("/sentiment-summary")
     public ResponseEntity<SummaryDto> getSummary() {

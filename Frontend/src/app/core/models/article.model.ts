@@ -6,6 +6,8 @@ export interface CompanyArticle {
   articleTitle: string;
   /** wynik analizy sentymentu, np. "neutral" */
   sentiment: string;
+  /** jednozdaniowe uzasadnienie sentymentu (LLM) */
+  rationale: string | null;
   matchLevel: MatchLevel;
 }
 

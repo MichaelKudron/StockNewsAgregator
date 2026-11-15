@@ -48,22 +48,35 @@ public class ArticleServiceImpl implements ArticleService {
 
     @Override
     public List<CompanyArticleDto> GetArticlesByCompanyId(UUID companyId) {
-        List<ArticleCompanyLink> articleCompanyLinks = articleCompanyLinkRepository.findByCompanyId(companyId);
-        List<CompanyArticleDto> companyArticleDtos = new ArrayList<>();
-        for (ArticleCompanyLink articleCompanyLink : articleCompanyLinks) {
-            Article article = articleRepository.findById(articleCompanyLink.getArticleId()).get();
-            CompanyArticleDto companyArticleDto = new CompanyArticleDto();
-            companyArticleDto.setArticleId(article.getId());
-            companyArticleDto.setArticleTitle(article.getTitle());
-            companyArticleDto.setSentiment(
-                    articleCompanyLink.getSentiment() != null
-                            ? articleCompanyLink.getSentiment().name().toLowerCase()
-                            : "neutral");
-            companyArticleDto.setMatchLevel(articleCompanyLink.getMatchLevel());
-            companyArticleDtos.add(companyArticleDto);
-        }
+        List<ArticleCompanyLink> links = articleCompanyLinkRepository.findByCompanyId(companyId);
+        if (links.isEmpty()) return List.of();
 
-    return companyArticleDtos;
+        // pobierz artykuły hurtowo (bez N+1)
+        Map<UUID, Article> articleById = articleRepository.findAllById(
+                        links.stream().map(ArticleCompanyLink::getArticleId).distinct().toList())
+                .stream().collect(Collectors.toMap(Article::getId, a -> a, (a, b) -> a));
+
+        java.util.Set<UUID> seenArticles = new java.util.HashSet<>();
+        return links.stream()
+                .filter(l -> articleById.containsKey(l.getArticleId()))
+                // najnowsze pierwsze (żeby „5 ostatnich" było faktycznie najświeższe)
+                .sorted(Comparator.comparing(
+                        (ArticleCompanyLink l) -> articleById.get(l.getArticleId()).getPublishedAt(),
+                        Comparator.nullsLast(Comparator.reverseOrder())))
+                // dedup — jeden wiersz na artykuł (gdyby był podwójny link)
+                .filter(l -> seenArticles.add(l.getArticleId()))
+                .map(l -> {
+                    Article article = articleById.get(l.getArticleId());
+                    CompanyArticleDto dto = new CompanyArticleDto();
+                    dto.setArticleId(article.getId());
+                    dto.setArticleTitle(article.getTitle());
+                    dto.setSentiment(l.getSentiment() != null
+                            ? l.getSentiment().name().toLowerCase() : "neutral");
+                    dto.setRationale(l.getRationale());
+                    dto.setMatchLevel(l.getMatchLevel());
+                    return dto;
+                })
+                .toList();
     }
 
     @Override

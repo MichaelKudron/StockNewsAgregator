@@ -16,6 +16,7 @@ public interface ArticleCompanyLinkRepository extends JpaRepository<ArticleCompa
     List<ArticleCompanyLink> findByArticleId(UUID articleId);
     List<ArticleCompanyLink> findByArticleIdIn(Collection<UUID> articleIds);
     List<ArticleCompanyLink> findByCreatedAtAfter(LocalDateTime since);
+    void deleteByArticleIdIn(Collection<UUID> articleIds);
 
     @Query("""
         select l.companyId as companyId, count(l) as count

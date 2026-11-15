@@ -25,6 +25,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.matching_service = MatchingService(
             matching_engine,
             app_settings.max_context_chars,
+            bypass_heuristics=(app_settings.matching_backend == "ollama"),
         )
         app.state.sentiment_service = SentimentService(
             sentiment_engine,

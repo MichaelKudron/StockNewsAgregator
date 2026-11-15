@@ -18,6 +18,7 @@ class SentimentPrediction:
     label: SentimentLabel
     confidence: float
     scores: dict[SentimentLabel, float]
+    reason: str = ""  # jednozdaniowe uzasadnienie (silnik LLM); puste dla klasyfikatorów
 
 
 class AnalysisEngine(Protocol):

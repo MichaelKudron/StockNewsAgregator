@@ -13,6 +13,12 @@ services:
   analysis:
     ports:
       - "8004:8004"
+    volumes:
+      # DEV: podmontuj kod na żywo (Python interpretowany) — bez rebuildu 8 GB obrazu
+      - ./StockNewsAnalysisService/app:/app/app:ro
+  ollama:
+    ports:
+      - "11434:11434"   # lokalnie do debugowania API Ollamy
   companyservice:
     ports:
       - "18081:8081"   # host 18081 (8081 bywa zarezerwowany przez WinNAT na Windows)

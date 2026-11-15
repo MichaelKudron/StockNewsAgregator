@@ -32,6 +32,8 @@ public class ArticleCompanyLink {
     private String matchedPhrase;
     @Enumerated(EnumType.STRING)
     private Sentiment sentiment;
+    @Column(length = 1000)
+    private String rationale;   // jednozdaniowe uzasadnienie sentymentu (LLM)
     @CreationTimestamp
     private LocalDateTime createdAt;
 }

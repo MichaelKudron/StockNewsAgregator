@@ -49,6 +49,7 @@ class SentimentResult(ApiModel):
     confidence: float = Field(ge=0.0, le=1.0)
     scores: SentimentScores
     evidence: list[str]
+    reason: str = Field(default="", max_length=1_000)  # uzasadnienie sentymentu (rationale)
 
 
 class CompanySentimentResponse(ApiModel):

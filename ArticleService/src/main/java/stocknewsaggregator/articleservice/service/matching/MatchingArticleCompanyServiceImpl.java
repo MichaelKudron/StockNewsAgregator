@@ -30,10 +30,13 @@ public class MatchingArticleCompanyServiceImpl implements MatchingArticleCompany
     private final ArticleCompanyLinkRepository articleCompanyLinkRepository;
     private final ServiceUrls serviceUrls;
     @Override
-    @Transactional
     public void MatchArticleCompany() {
-        List<Article> UnmatchedArticles = articleRepository.findByProcessingStatus(ProcessingStatus.FETCHED);
-        if (UnmatchedArticles.isEmpty()) return;
+        MatchArticles(articleRepository.findByProcessingStatus(ProcessingStatus.FETCHED));
+    }
+
+    @Override
+    public void MatchArticles(List<Article> articles) {
+        if (articles == null || articles.isEmpty()) return;
         List<MatchingCompanyDto> matchingCompanyDtos = webClient.get()
                 .uri(serviceUrls.getCompany() + "/api/v1/company/matching")
                 .retrieve()
@@ -43,7 +46,17 @@ public class MatchingArticleCompanyServiceImpl implements MatchingArticleCompany
                         .filter(WebClientRequestException.class::isInstance))
                 .block();
 
-        for (Article article : UnmatchedArticles) {
+        // każdy artykuł osobno — awaria jednego (np. wolny/padnięty LLM) nie kładzie reszty
+        for (Article article : articles) {
+            try {
+                matchOneArticle(article, matchingCompanyDtos);
+            } catch (Exception e) {
+                System.err.println("Match failed for article " + article.getId() + ": " + e.getMessage());
+            }
+        }
+    }
+
+    private void matchOneArticle(Article article, List<MatchingCompanyDto> matchingCompanyDtos) {
             List<ArticleCompanyLinkDto> matchedCandidates = new LinkedList<>();
             List<CompanyCandidateDto> cadidates = new LinkedList<>();
             for (MatchingCompanyDto company : matchingCompanyDtos) {
@@ -64,7 +77,8 @@ public class MatchingArticleCompanyServiceImpl implements MatchingArticleCompany
             }
             if (matchedCandidates.isEmpty()){
                 article.setProcessingStatus(ProcessingStatus.UNMATCHED);
-                continue;
+                articleRepository.save(article);
+                return;
             }
             CompanyMatchingDto companyMatchingDto = new CompanyMatchingDto();
             companyMatchingDto.setArticleId(article.getId());
@@ -82,7 +96,8 @@ public class MatchingArticleCompanyServiceImpl implements MatchingArticleCompany
                     .block();
             if(matchingResponseDto.getResults().stream().count() == 0){
                 article.setProcessingStatus(ProcessingStatus.UNMATCHED);
-                continue;
+                articleRepository.save(article);
+                return;
             }
             for (MatchingResultDto resultDto : matchingResponseDto.getResults()) {
                 MatchLevel level = MatchLevel.valueOf(resultDto.getMatchLevel());
@@ -102,11 +117,6 @@ public class MatchingArticleCompanyServiceImpl implements MatchingArticleCompany
             }
             if (article.getProcessingStatus() != ProcessingStatus.MATCHED) article.setProcessingStatus(ProcessingStatus.UNMATCHED);
            articleRepository.save(article);
-        }
-
-
-
-
     }
     ArticleCompanyLinkDto MatchArticleToCompanies(MatchingCompanyDto company, Article article) {
         String rawText = safe(article.getTitle())

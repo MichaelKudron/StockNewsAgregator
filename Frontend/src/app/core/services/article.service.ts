@@ -17,6 +17,7 @@ interface CompanyArticleWire {
   article_id: string;
   article_title: string;
   sentiment: string;
+  rationale: string | null;
   match_level: CompanyArticle['matchLevel'];
 }
 
@@ -74,6 +75,7 @@ export class ArticleService {
           articleId: a.article_id,
           articleTitle: a.article_title,
           sentiment: a.sentiment,
+          rationale: a.rationale,
           matchLevel: a.match_level,
         }))
       )
@@ -170,6 +172,11 @@ export class ArticleService {
         companies: n.companies ?? [],
       })))
     );
+  }
+
+  /** Backfill: uzupełnia brakujące rationale (re-analiza sentymentu Bielikiem) na istniejących powiązaniach. */
+  reprocess(): Observable<{ articles: number; status: string }> {
+    return this.http.post<{ articles: number; status: string }>(`${this.base}/reprocess`, {});
   }
 
   getArticle(id: string): Observable<Article> {

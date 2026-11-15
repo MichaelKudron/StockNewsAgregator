@@ -16,5 +16,6 @@ public class CompanyArticleDto {
     private String ArticleTitle;
     private UUID articleId;
     private String sentiment;
+    private String rationale;   // uzasadnienie sentymentu (LLM), per powiązanie
     private MatchLevel matchLevel;
 }

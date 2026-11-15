@@ -66,6 +66,14 @@ export const routes: Routes = [
     title: 'Import — SignalHub',
   },
   {
+    path: 'reprocess',
+    loadComponent: () =>
+      import('./features/reprocess/reprocess.component').then(
+        m => m.ReprocessComponent
+      ),
+    title: 'Reprocess — SignalHub',
+  },
+  {
     path: '**',
     redirectTo: '',
   },

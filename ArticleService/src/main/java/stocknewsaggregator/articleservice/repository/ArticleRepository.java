@@ -43,4 +43,17 @@ public interface ArticleRepository extends JpaRepository<Article, UUID> {
             "where l.companyId = :companyId " +
             "order by a.publishedAt desc nulls last")
     List<Article> findByCompany(UUID companyId);
+
+    // Artykuły opublikowane w danym dniu, które MAJĄ już powiązania — do re-processingu.
+    @Query("select distinct a from Article a " +
+            "join ArticleCompanyLink l on l.articleId = a.id " +
+            "where a.publishedAt >= :start and a.publishedAt < :end")
+    List<Article> findLinkedPublishedBetween(LocalDateTime start, LocalDateTime end);
+
+    // Artykuły, którym choć jedno powiązanie nie ma jeszcze uzasadnienia — backfill rationale.
+    @Query("select distinct a from Article a " +
+            "join ArticleCompanyLink l on l.articleId = a.id " +
+            "where l.rationale is null or l.rationale = '' " +
+            "order by a.publishedAt desc nulls last")
+    List<Article> findWithMissingRationale();
 }

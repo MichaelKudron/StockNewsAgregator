@@ -42,6 +42,7 @@ class SentimentService:
                         mixed=prediction.scores.get(SentimentLabel.MIXED, 0.0),
                     ),
                     evidence=evidence,
+                    reason=prediction.reason,
                 )
             )
 

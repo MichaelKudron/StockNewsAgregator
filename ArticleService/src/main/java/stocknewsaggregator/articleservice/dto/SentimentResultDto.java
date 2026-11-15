@@ -16,4 +16,5 @@ public class SentimentResultDto {
     private UUID companyId;
     private Sentiment sentiment;
     private double confidence;
+    private String reason;   // uzasadnienie (rationale) z LLM
 }

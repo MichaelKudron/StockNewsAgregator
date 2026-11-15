@@ -1,0 +1,95 @@
+$bg-card:      #141419;
+$border:       rgba(255,255,255,0.07);
+$text-1:       #edf0f8;
+$text-2:       #7f86a0;
+$text-3:       #454c63;
+$accent:       #f97316;
+$green:        #22c55e;
+$red:          #f05252;
+$r-lg:         14px;
+
+.page {
+  padding: 2rem;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.head { margin-bottom: 1.5rem; }
+
+.title {
+  font-size: 1.6rem;
+  font-weight: 600;
+  color: $text-1;
+}
+
+.sub {
+  margin-top: 0.4rem;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: $text-2;
+
+  strong { color: $text-1; }
+}
+
+.panel {
+  background: $bg-card;
+  border: 1px solid $border;
+  border-radius: $r-lg;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.2rem;
+}
+
+.jazda-btn {
+  min-width: 220px;
+  padding: 1rem 2rem;
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #0a0a0c;
+  background: $accent;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  box-shadow: 0 4px 18px rgba(249, 115, 22, 0.35);
+  transition: transform 0.1s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+
+  &:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 6px 24px rgba(249,115,22,0.45); }
+  &:active:not(:disabled) { transform: translateY(0); }
+  &:disabled { opacity: 0.6; cursor: not-allowed; }
+}
+
+.dot-spin {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(0,0,0,0.3);
+  border-top-color: #0a0a0c;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.msg {
+  font-size: 0.9rem;
+  line-height: 1.55;
+  text-align: center;
+  margin: 0;
+
+  &.ok { color: $green; }
+  &.err { color: $red; }
+}
+
+.note {
+  font-size: 0.76rem;
+  line-height: 1.5;
+  color: $text-3;
+  text-align: center;
+  margin: 0;
+}

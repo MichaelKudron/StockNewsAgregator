@@ -32,6 +32,24 @@ services:
       - "8003"
 
 
+  ollama:
+    image: ollama/ollama:latest
+    restart: unless-stopped
+
+    # NIE dawać etykiety watchtower — to obcy obraz, nie chcemy auto-update.
+    environment:
+      # 5 min: model zostaje w RAM na czas wsadu (bez przeładowania ~3 GB co wywołanie),
+      # a zwalnia się kilka minut po zakończeniu przebiegu → RAM wolny między przebiegami
+      OLLAMA_KEEP_ALIVE: "5m"
+      OLLAMA_MAX_LOADED_MODELS: "1"
+
+    volumes:
+      - ollamamodels:/root/.ollama
+
+    expose:
+      - "11434"
+
+
   analysis:
     image: ghcr.io/michaelkudron/stocknewsagregator-analysis:latest
     restart: unless-stopped
@@ -39,11 +57,23 @@ services:
     labels:
       com.centurylinklabs.watchtower.enable: "true"
 
+    environment:
+      # Matching: mDeBERTa (szybki, niezawodny). Sentyment: Bielik (daje uzasadnienia/rationale).
+      # Najzdrowszy układ — szybkie wiązanie + zawsze rationale.
+      MATCHING_BACKEND: default
+      SENTIMENT_BACKEND: ollama
+      OLLAMA_URL: http://ollama:11434
+      OLLAMA_MODEL: hf.co/gaianet/Bielik-4.5B-v3.0-Instruct-GGUF:Q4_K_M
+
     expose:
       - "8004"
 
     volumes:
       - hfcache:/root/.cache/huggingface
+
+    depends_on:
+      ollama:
+        condition: service_started
 
 
   companyservice:
@@ -158,3 +188,4 @@ services:
 volumes:
   pgdata:
   hfcache:
+  ollamamodels:
