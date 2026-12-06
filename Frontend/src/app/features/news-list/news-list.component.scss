@@ -1,13 +1,13 @@
-$bg-card:      #141419;
-$bg-card-2:    #1c1c23;
-$border:       rgba(255,255,255,0.07);
-$border-hover: rgba(255,255,255,0.13);
-$text-1:       #edf0f8;
-$text-2:       #7f86a0;
-$text-3:       #454c63;
-$accent:       #f97316;
-$accent-dim:   rgba(249,115,22,0.12);
-$accent-bdr:   rgba(249,115,22,0.28);
+$bg-card: var(--bg-card);
+$bg-card-2: var(--bg-card-2);
+$border: var(--border);
+$border-hover: var(--border-hover);
+$text-1: var(--text-1);
+$text-2: var(--text-2);
+$text-3: var(--text-3);
+$accent: var(--accent);
+$accent-dim: var(--accent-dim);
+$accent-bdr: var(--accent-bdr);
 $r-lg:         14px;
 
 .page {
@@ -24,6 +24,78 @@ $r-lg:         14px;
   justify-content: space-between;
   gap: 1rem;
   margin-bottom: 1.5rem;
+}
+
+/* ── Filtry ── */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 1.4rem;
+}
+
+.search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1 1 240px;
+
+  svg {
+    position: absolute;
+    left: 0.7rem;
+    color: $text-3;
+    pointer-events: none;
+  }
+
+  input {
+    width: 100%;
+    background: $bg-card;
+    border: 1px solid $border;
+    border-radius: 10px;
+    padding: 0.55rem 0.8rem 0.55rem 2.1rem;
+    color: $text-1;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.15s ease;
+
+    &:focus { border-color: $accent; }
+    &::placeholder { color: $text-3; }
+  }
+}
+
+.filter-select {
+  background: $bg-card;
+  border: 1px solid $border;
+  border-radius: 10px;
+  padding: 0.55rem 0.7rem;
+  color: $text-1;
+  font-size: 0.88rem;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.15s ease;
+
+  &:focus { border-color: $accent; }
+}
+
+.clear-btn {
+  background: none;
+  border: 1px solid $border;
+  border-radius: 10px;
+  padding: 0.55rem 0.9rem;
+  color: $text-2;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: color 0.12s ease, border-color 0.12s ease;
+
+  &:hover { color: $accent; border-color: $accent-bdr; }
+}
+
+.result-count {
+  margin-left: auto;
+  font-size: 0.82rem;
+  color: $text-3;
+  white-space: nowrap;
 }
 
 .title {
@@ -151,8 +223,8 @@ $r-lg:         14px;
   color: $text-3;
 }
 
-$green: #22c55e;
-$red:   #f05252;
+$green: var(--green);
+$red: var(--red);
 
 .sent-badge {
   font-size: 0.68rem;

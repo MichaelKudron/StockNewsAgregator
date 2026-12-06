@@ -44,6 +44,54 @@ interface TrendingWire {
   article_count: number;
 }
 
+export interface SentimentBreakdown {
+  positive: number;
+  negative: number;
+  neutral: number;
+  mixed: number;
+}
+export interface DayCount {
+  day: string;
+  count: number;
+}
+export interface Stats {
+  articlesTotal: number;
+  articlesToday: number;
+  articlesLast7d: number;
+  sentimentToday: SentimentBreakdown;
+  sentimentLast7d: SentimentBreakdown;
+  articlesPerDay: DayCount[];
+}
+interface StatsWire {
+  articles_total: number;
+  articles_today: number;
+  articles_last7d: number;
+  sentiment_today: SentimentBreakdown;
+  sentiment_last7d: SentimentBreakdown;
+  articles_per_day: DayCount[];
+}
+
+export interface PipelineStatus {
+  fetched: number;
+  matched: number;
+  unmatched: number;
+  processed: number;
+  articlesTotal: number;
+  lastFetchedAt: string | null;
+  linksTotal: number;
+  linksWithRationale: number;
+}
+interface PipelineStatusWire {
+  fetched: number;
+  matched: number;
+  unmatched: number;
+  processed: number;
+  articles_total: number;
+  last_fetched_at: string | null;
+  links_total: number;
+  links_with_rationale: number;
+}
+
 interface ArticleWire {
   id: string;
   source_code: string;
@@ -177,6 +225,48 @@ export class ArticleService {
   /** Backfill: uzupełnia brakujące rationale (re-analiza sentymentu Bielikiem) na istniejących powiązaniach. */
   reprocess(): Observable<{ articles: number; status: string }> {
     return this.http.post<{ articles: number; status: string }>(`${this.base}/reprocess`, {});
+  }
+
+  /** Ile artykułów czeka na uzupełnienie uzasadnień (podgląd na stronie reprocess). */
+  getReprocessPending(): Observable<number> {
+    return this.http
+      .get<{ pending: number }>(`${this.base}/reprocess/pending`)
+      .pipe(map(r => r.pending));
+  }
+
+  /** Stan pipeline'u (panel administracyjny). */
+  getPipelineStatus(): Observable<PipelineStatus> {
+    return this.http.get<PipelineStatusWire>(`${this.base}/pipeline-status`).pipe(
+      map(s => ({
+        fetched: s.fetched,
+        matched: s.matched,
+        unmatched: s.unmatched,
+        processed: s.processed,
+        articlesTotal: s.articles_total,
+        lastFetchedAt: s.last_fetched_at,
+        linksTotal: s.links_total,
+        linksWithRationale: s.links_with_rationale,
+      }))
+    );
+  }
+
+  /** Zbiorcze statystyki do strony „Statystyki". */
+  getStats(): Observable<Stats> {
+    return this.http.get<StatsWire>(`${this.base}/stats`).pipe(
+      map(s => ({
+        articlesTotal: s.articles_total,
+        articlesToday: s.articles_today,
+        articlesLast7d: s.articles_last7d,
+        sentimentToday: s.sentiment_today,
+        sentimentLast7d: s.sentiment_last7d,
+        articlesPerDay: (s.articles_per_day ?? []).map(d => ({ day: d.day, count: d.count })),
+      }))
+    );
+  }
+
+  /** Kasuje artykuł wraz z powiązaniami (tylko admin — bramkowane na gatewayu). */
+  deleteArticle(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.base}/${id}`);
   }
 
   getArticle(id: string): Observable<Article> {

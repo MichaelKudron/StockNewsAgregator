@@ -25,9 +25,25 @@ public class GatewayApplication {
     @Value("${gateway.company-uri:http://localhost:8081}")
     private String companyUri;
 
+    @Value("${gateway.auth-uri:http://localhost:8085}")
+    private String authUri;
+
     @Bean
     public RouteLocator routes(RouteLocatorBuilder builder) {
         return builder.routes()
+                .route("auth", route -> route
+                        .path(
+                                "/api/v1/auth/**",
+                                "/api/v1/watchlist/**",
+                                "/api/v1/bookmarks/**",
+                                "/api/v1/comments/**"
+                        )
+                        .filters(filter -> filter.dedupeResponseHeader(
+                                "Access-Control-Allow-Origin Access-Control-Allow-Credentials",
+                                "RETAIN_UNIQUE"
+                        ))
+                        .uri(authUri)
+                )
                 .route("article", route -> route
                         .path("/api/v1/article/**")
                         .filters(filter -> filter.dedupeResponseHeader(

@@ -11,7 +11,9 @@ import stocknewsaggregator.articleservice.mapper.ArticleCompanyLinkMapper;
 import stocknewsaggregator.articleservice.repository.ArticleCompanyLinkRepository;
 import stocknewsaggregator.articleservice.repository.ArticleRepository;
 import jakarta.transaction.Transactional;
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientRequestException;
@@ -23,12 +25,19 @@ import java.util.List;
 import java.util.regex.Pattern;
 
 @Service
-@AllArgsConstructor
+@RequiredArgsConstructor
+@Slf4j
 public class MatchingArticleCompanyServiceImpl implements MatchingArticleCompanyService{
     private final ArticleRepository articleRepository;
     private final WebClient webClient;
     private final ArticleCompanyLinkRepository articleCompanyLinkRepository;
     private final ServiceUrls serviceUrls;
+
+    // Próg akceptacji powiązania TOPIC (pewność modelu). Konfigurowalny bez przebudowy kodu.
+    // Silnik liczy pewność 2-klasowym softmaxem, więc wygrana klasy „dotyczy" to już >0,5;
+    // 0,60 daje margines nad remisem, nie gubiąc realnych trafień (np. Dino ~0,65).
+    @Value("${matching.topic-threshold:0.60}")
+    private double topicThreshold;
     @Override
     public void MatchArticleCompany() {
         MatchArticles(articleRepository.findByProcessingStatus(ProcessingStatus.FETCHED));
@@ -51,7 +60,7 @@ public class MatchingArticleCompanyServiceImpl implements MatchingArticleCompany
             try {
                 matchOneArticle(article, matchingCompanyDtos);
             } catch (Exception e) {
-                System.err.println("Match failed for article " + article.getId() + ": " + e.getMessage());
+                log.warn("Wiązanie nie powiodło się dla artykułu {}: {}", article.getId(), e.getMessage());
             }
         }
     }
@@ -101,7 +110,11 @@ public class MatchingArticleCompanyServiceImpl implements MatchingArticleCompany
             }
             for (MatchingResultDto resultDto : matchingResponseDto.getResults()) {
                 MatchLevel level = MatchLevel.valueOf(resultDto.getMatchLevel());
-                boolean acceptedTopic = level == MatchLevel.TOPIC && resultDto.getConfidence() >= 0.75;
+                // Silnik (mDeBERTa) zwraca TOPIC z 2-klasowym softmaxem: „dotyczy spółki"
+                // vs „zbieżność przypadkowa". Zwycięstwo klasy „dotyczy" to już >0,5, więc
+                // próg 0,75 odrzucał poprawne trafienia o umiarkowanej pewności (np. Dino ~0,65).
+                // 0,60 daje margines nad remisem, a nie gubi realnych powiązań.
+                boolean acceptedTopic = level == MatchLevel.TOPIC && resultDto.getConfidence() >= topicThreshold;
                 boolean mention = level == MatchLevel.MENTION;
                 if (!acceptedTopic && !mention) continue;
 
@@ -119,9 +132,11 @@ public class MatchingArticleCompanyServiceImpl implements MatchingArticleCompany
            articleRepository.save(article);
     }
     ArticleCompanyLinkDto MatchArticleToCompanies(MatchingCompanyDto company, Article article) {
-        String rawText = safe(article.getTitle())
-                +safe(article.getSummary())
-                +safe(article.getContent());
+        // Separator ". " między polami — bez niego słowa na styku się zlepiają
+        // (np. „…inwestycja Dino" + „Sieć…" = „DinoSieć"), co gubi dopasowania na granicach.
+        String rawText = safe(article.getTitle()) + ". "
+                + safe(article.getSummary()) + ". "
+                + safe(article.getContent());
         String articleFull = normalize(rawText);
         if(containsTicker(rawText,company.getTicker())){
             ArticleCompanyLinkDto articleCompanyLinkDto = new ArticleCompanyLinkDto();

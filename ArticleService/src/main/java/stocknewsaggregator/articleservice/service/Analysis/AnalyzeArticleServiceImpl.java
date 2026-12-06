@@ -1,6 +1,7 @@
 package stocknewsaggregator.articleservice.service.Analysis;
 
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientRequestException;
@@ -24,6 +25,7 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 @Service
 @AllArgsConstructor
+@Slf4j
 
 public class AnalyzeArticleServiceImpl implements ArticleAnaliseService{
     private final ArticleRepository articleRepository;
@@ -42,7 +44,7 @@ public class AnalyzeArticleServiceImpl implements ArticleAnaliseService{
             try {
                 analyzeOneArticle(article);
             } catch (Exception e) {
-                System.err.println("Analyze failed for article " + article.getId() + ": " + e.getMessage());
+                log.warn("Analiza nie powiodła się dla artykułu {}: {}", article.getId(), e.getMessage());
             }
         }
     }
@@ -101,8 +103,8 @@ public class AnalyzeArticleServiceImpl implements ArticleAnaliseService{
                     articleCompanyLinkRepository.saveAll(companyLinks); // zapis przyrostowy
                 }
             } catch (Exception e) {
-                System.err.println("Sentiment failed for company " + entry.getKey()
-                        + " in article " + article.getId() + ": " + e.getMessage());
+                log.warn("Sentyment nie powiódł się dla spółki {} w artykule {}: {}",
+                        entry.getKey(), article.getId(), e.getMessage());
             }
         }
 

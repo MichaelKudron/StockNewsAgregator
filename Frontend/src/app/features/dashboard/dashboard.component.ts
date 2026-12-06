@@ -94,8 +94,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
       { proName: 'FX_IDC:USDPLN', title: 'USD/PLN' },
     ],
     showSymbolLogo: true,
-    colorTheme: 'dark',
-    isTransparent: true,
+    // colorTheme / isTransparent ustawia TvWidgetComponent zgodnie z motywem aplikacji
     displayMode: 'adaptive',
     locale: 'pl',
   };

@@ -1,6 +1,6 @@
-$green: #22c55e;
-$red:   #f05252;
-$text-3: #454c63;
+$green: var(--green);
+$red: var(--red);
+$text-3: var(--text-3);
 
 :host {
   display: block;
@@ -46,7 +46,7 @@ $text-3: #454c63;
 }
 
 .hover-dot {
-  stroke: #0a0a0c;
+  stroke: var(--bg);
   stroke-width: 1.5;
   vector-effect: non-scaling-stroke;
   pointer-events: none;

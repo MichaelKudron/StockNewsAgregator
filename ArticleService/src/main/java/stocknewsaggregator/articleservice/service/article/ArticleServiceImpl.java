@@ -18,6 +18,7 @@ import stocknewsaggregator.articleservice.mapper.ArticleMapper;
 import stocknewsaggregator.articleservice.repository.ArticleCompanyLinkRepository;
 import stocknewsaggregator.articleservice.repository.ArticleRepository;
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -40,6 +41,7 @@ import java.util.stream.Collectors;
 
 @Service
 @AllArgsConstructor
+@Slf4j
 public class ArticleServiceImpl implements ArticleService {
     private final ArticleRepository articleRepository;
     private final ArticleCompanyLinkRepository articleCompanyLinkRepository;
@@ -174,7 +176,70 @@ public class ArticleServiceImpl implements ArticleService {
 
     @Override
     public ArticleDto GetArticleById(UUID id) {
-        return ArticleMapper.toDto(articleRepository.findById(id).get());
+        return ArticleMapper.toDto(articleRepository.findById(id)
+                .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(
+                        org.springframework.http.HttpStatus.NOT_FOUND, "Nie znaleziono artykułu")));
+    }
+
+    @Override
+    public stocknewsaggregator.articleservice.dto.StatsDto GetStats() {
+        java.time.LocalDate today = java.time.LocalDate.now();
+        LocalDateTime todayStart = today.atStartOfDay();
+        LocalDateTime tomorrowStart = today.plusDays(1).atStartOfDay();
+        LocalDateTime weekStart = today.minusDays(6).atStartOfDay();
+        LocalDateTime perDayStart = today.minusDays(13).atStartOfDay(); // ostatnie 14 dni
+
+        long total = articleRepository.count();
+        long articlesToday = articleRepository.countPublishedBetween(todayStart, tomorrowStart);
+        long articlesLast7d = articleRepository.countPublishedBetween(weekStart, tomorrowStart);
+
+        var sentToday = toBreakdown(articleCompanyLinkRepository.sentimentBreakdown(todayStart, tomorrowStart));
+        var sent7d = toBreakdown(articleCompanyLinkRepository.sentimentBreakdown(weekStart, tomorrowStart));
+
+        List<stocknewsaggregator.articleservice.dto.StatsDto.DayCountDto> perDay =
+                articleRepository.articlesPerDay(perDayStart).stream()
+                        .map(d -> new stocknewsaggregator.articleservice.dto.StatsDto.DayCountDto(d.getDay(), d.getCount()))
+                        .toList();
+
+        return new stocknewsaggregator.articleservice.dto.StatsDto(
+                total, articlesToday, articlesLast7d, sentToday, sent7d, perDay);
+    }
+
+    private stocknewsaggregator.articleservice.dto.StatsDto.SentimentBreakdownDto toBreakdown(
+            List<stocknewsaggregator.articleservice.repository.SentimentCount> counts) {
+        long pos = 0, neg = 0, neu = 0, mix = 0;
+        for (var c : counts) {
+            switch (c.getSentiment()) {
+                case "POSITIVE" -> pos = c.getCount();
+                case "NEGATIVE" -> neg = c.getCount();
+                case "NEUTRAL" -> neu = c.getCount();
+                case "MIXED" -> mix = c.getCount();
+                default -> { }
+            }
+        }
+        return new stocknewsaggregator.articleservice.dto.StatsDto.SentimentBreakdownDto(pos, neg, neu, mix);
+    }
+
+    @Override
+    public stocknewsaggregator.articleservice.dto.PipelineStatusDto GetPipelineStatus() {
+        return new stocknewsaggregator.articleservice.dto.PipelineStatusDto(
+                articleRepository.countByProcessingStatus(stocknewsaggregator.articleservice.entity.enums.ProcessingStatus.FETCHED),
+                articleRepository.countByProcessingStatus(stocknewsaggregator.articleservice.entity.enums.ProcessingStatus.MATCHED),
+                articleRepository.countByProcessingStatus(stocknewsaggregator.articleservice.entity.enums.ProcessingStatus.UNMATCHED),
+                articleRepository.countByProcessingStatus(stocknewsaggregator.articleservice.entity.enums.ProcessingStatus.PROCESSED),
+                articleRepository.count(),
+                articleRepository.findLastFetchedAt(),
+                articleCompanyLinkRepository.count(),
+                articleCompanyLinkRepository.countWithRationale()
+        );
+    }
+
+    @Override
+    @org.springframework.transaction.annotation.Transactional
+    public void DeleteArticle(UUID id) {
+        // Najpierw powiązania ze spółkami, potem sam artykuł — w jednej transakcji.
+        articleCompanyLinkRepository.deleteByArticleId(id);
+        articleRepository.deleteById(id);
     }
 
     // ── Pomocnicze ────────────────────────────────────────────────────────────
@@ -241,7 +306,7 @@ public class ArticleServiceImpl implements ArticleService {
             }
             return map;
         } catch (Exception e) {
-            System.err.println("resolveCompanies failed, returning no companies: " + e.getMessage());
+            log.warn("resolveCompanies nie powiodło się, zwracam brak spółek: {}", e.getMessage());
             return Map.of();
         }
     }

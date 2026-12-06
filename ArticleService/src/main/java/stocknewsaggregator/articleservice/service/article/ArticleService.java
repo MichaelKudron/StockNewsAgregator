@@ -23,4 +23,13 @@ public interface ArticleService {
     List<TrendingCompanyDto> GetTrendingCompanies();
 
     ArticleDto GetArticleById(UUID id);
+
+    /** Kasuje artykuł wraz z jego powiązaniami ze spółkami. */
+    void DeleteArticle(UUID id);
+
+    /** Zbiorcze statystyki (dziś, 7 dni, artykuły/dzień) — strona „Statystyki". */
+    stocknewsaggregator.articleservice.dto.StatsDto GetStats();
+
+    /** Stan pipeline'u przetwarzania — panel administracyjny. */
+    stocknewsaggregator.articleservice.dto.PipelineStatusDto GetPipelineStatus();
 }

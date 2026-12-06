@@ -30,6 +30,9 @@ jobs:
           - name: companyservice
             context: ./CompanyService
 
+          - name: authservice
+            context: ./AuthService
+
           - name: articleservice
             context: ./ArticleService
 

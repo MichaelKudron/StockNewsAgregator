@@ -1,6 +1,7 @@
 package stocknewsaggregator.articleservice.service.reprocess;
 
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -26,6 +27,7 @@ import java.util.concurrent.Executors;
  */
 @Service
 @AllArgsConstructor
+@Slf4j
 public class ReprocessService {
     private final ArticleRepository articleRepository;
     private final ArticleCompanyLinkRepository articleCompanyLinkRepository;
@@ -35,6 +37,11 @@ public class ReprocessService {
 
     // jeden wątek — nie chcemy nakładających się przebiegów
     private static final ExecutorService EXECUTOR = Executors.newSingleThreadExecutor();
+
+    /** Ile artykułów czeka na uzupełnienie uzasadnień (bez uruchamiania przebiegu). */
+    public int countPendingRationale() {
+        return articleRepository.findWithMissingRationale().size();
+    }
 
     /** Bezpieczny backfill: re-analiza sentymentu (Bielik) dla artykułów, którym brakuje
      * rationale. NIE kasuje linków i NIE re-matchuje — tylko uzupełnia uzasadnienia. */
@@ -54,9 +61,9 @@ public class ReprocessService {
     private void runReanalysis(List<UUID> ids) {
         try {
             analyseService.AnalyzeArticles(articleRepository.findAllById(ids));
-            System.out.println("Backfill done for " + ids.size() + " articles");
+            log.info("Backfill zakończony dla {} artykułów", ids.size());
         } catch (Exception e) {
-            System.err.println("Backfill failed: " + e.getMessage());
+            log.warn("Backfill nie powiódł się: {}", e.getMessage());
         }
     }
 
@@ -99,9 +106,9 @@ public class ReprocessService {
                     .toList();
             analyseService.AnalyzeArticles(matched);
 
-            System.out.println("Reprocess done for " + ids.size() + " articles");
+            log.info("Ponowne przetwarzanie zakończone dla {} artykułów", ids.size());
         } catch (Exception e) {
-            System.err.println("Reprocess failed: " + e.getMessage());
+            log.warn("Ponowne przetwarzanie nie powiodło się: {}", e.getMessage());
         }
     }
 }

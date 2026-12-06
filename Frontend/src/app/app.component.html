@@ -5,14 +5,70 @@
   </a>
 
   <div class="nav-links">
-    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Pulpit</a>
-    <a routerLink="/spolki" routerLinkActive="active">Spółki</a>
-    <a routerLink="/news" routerLinkActive="active">Newsy</a>
-    <a routerLink="/import" routerLinkActive="active">Import</a>
-    <a routerLink="/reprocess" routerLinkActive="active">Reprocess</a>
+    @if (isLoggedIn()) {
+      <a routerLink="/pulpit" routerLinkActive="active">Pulpit</a>
+      <a routerLink="/spolki" routerLinkActive="active">Spółki</a>
+      <a routerLink="/news" routerLinkActive="active">Newsy</a>
+      <a routerLink="/statystyki" routerLinkActive="active">Statystyki</a>
+      <a routerLink="/obserwowane" routerLinkActive="active">Obserwowane</a>
+      <a routerLink="/zapisane" routerLinkActive="active">Zapisane</a>
+    }
+    @if (isAdmin()) {
+      <a routerLink="/import" routerLinkActive="active">Import</a>
+      <a routerLink="/reprocess" routerLinkActive="active">Reprocess</a>
+      <a routerLink="/status" routerLinkActive="active">Pipeline</a>
+    }
+  </div>
+
+  <div class="nav-auth">
+    <button
+      type="button"
+      class="theme-toggle"
+      (click)="toggleTheme()"
+      [title]="theme() === 'dark' ? 'Przełącz na jasny' : 'Przełącz na ciemny'"
+      aria-label="Przełącz motyw"
+    >
+      @if (theme() === 'dark') {
+        <!-- słońce → kliknij, by przejść na jasny -->
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+          fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+        </svg>
+      } @else {
+        <!-- księżyc → kliknij, by przejść na ciemny -->
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+          fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+      }
+    </button>
+
+    @if (isLoggedIn()) {
+      <span class="user-chip">
+        {{ currentUser()?.username }}
+        @if (isAdmin()) { <span class="role-badge">admin</span> }
+      </span>
+      <button type="button" class="auth-btn" (click)="logout()">Wyloguj</button>
+    } @else {
+      <a class="auth-btn" routerLink="/login">Zaloguj</a>
+    }
   </div>
 </nav>
 
 <main class="app-main">
   <router-outlet />
 </main>
+
+<footer class="app-footer">
+  <div class="footer-inner">
+    <span class="footer-brand">
+      <span class="brand-text">Signal</span><span class="brand-pill">Hub</span>
+    </span>
+    <span class="footer-dot">·</span>
+    <span class="footer-desc">Agregator newsów giełdowych GPW</span>
+    <span class="footer-spacer"></span>
+    <span class="footer-author">© {{ year }} · autor: Michał Kobryń</span>
+    <span class="footer-sub">Praca inżynierska</span>
+  </div>
+</footer>

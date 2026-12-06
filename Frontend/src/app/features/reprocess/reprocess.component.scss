@@ -1,11 +1,11 @@
-$bg-card:      #141419;
-$border:       rgba(255,255,255,0.07);
-$text-1:       #edf0f8;
-$text-2:       #7f86a0;
-$text-3:       #454c63;
-$accent:       #f97316;
-$green:        #22c55e;
-$red:          #f05252;
+$bg-card: var(--bg-card);
+$border: var(--border);
+$text-1: var(--text-1);
+$text-2: var(--text-2);
+$text-3: var(--text-3);
+$accent: var(--accent);
+$green: var(--green);
+$red: var(--red);
 $r-lg:         14px;
 
 .page {
@@ -42,13 +42,13 @@ $r-lg:         14px;
   gap: 1.2rem;
 }
 
-.jazda-btn {
+.run-btn {
   min-width: 220px;
   padding: 1rem 2rem;
   font-size: 1.3rem;
   font-weight: 800;
   letter-spacing: 0.08em;
-  color: #0a0a0c;
+  color: var(--on-accent);
   background: $accent;
   border: none;
   border-radius: 12px;
@@ -69,12 +69,21 @@ $r-lg:         14px;
   width: 16px;
   height: 16px;
   border: 2px solid rgba(0,0,0,0.3);
-  border-top-color: #0a0a0c;
+  border-top-color: var(--on-accent);
   border-radius: 50%;
   animation: spin 0.7s linear infinite;
 }
 
 @keyframes spin { to { transform: rotate(360deg); } }
+
+.pending {
+  font-size: 0.9rem;
+  color: $text-2;
+  margin: 0;
+  text-align: center;
+
+  strong { color: $text-1; }
+}
 
 .msg {
   font-size: 0.9rem;

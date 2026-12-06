@@ -56,4 +56,23 @@ public interface ArticleRepository extends JpaRepository<Article, UUID> {
             "where l.rationale is null or l.rationale = '' " +
             "order by a.publishedAt desc nulls last")
     List<Article> findWithMissingRationale();
+
+    // ── Statystyki / stan pipeline'u ──────────────────────────────────────────
+    long countByProcessingStatus(ProcessingStatus status);
+
+    @Query("select max(a.fetchedAt) from Article a")
+    LocalDateTime findLastFetchedAt();
+
+    @Query("select count(a) from Article a where a.publishedAt >= :start and a.publishedAt < :end")
+    long countPublishedBetween(LocalDateTime start, LocalDateTime end);
+
+    // Liczba artykułów na dzień publikacji od :start (do wykresu słupkowego).
+    @Query(value = """
+        select cast(published_at as date) as day, count(*) as count
+        from article
+        where published_at is not null and published_at >= :start
+        group by cast(published_at as date)
+        order by day
+    """, nativeQuery = true)
+    List<DayCount> articlesPerDay(LocalDateTime start);
 }

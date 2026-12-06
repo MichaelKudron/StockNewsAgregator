@@ -1,0 +1,84 @@
+<div class="page">
+  <header class="head">
+    <h1 class="title">Statystyki</h1>
+    <p class="sub">Co dziś dzieje się na rynku — przegląd aktywności i nastrojów.</p>
+  </header>
+
+  @if (stats(); as s) {
+
+    <!-- KPI -->
+    <div class="kpis">
+      <div class="kpi">
+        <span class="kpi-value">{{ s.articlesToday }}</span>
+        <span class="kpi-label">artykułów dziś</span>
+      </div>
+      <div class="kpi">
+        <span class="kpi-value">{{ s.articlesLast7d }}</span>
+        <span class="kpi-label">w ostatnich 7 dniach</span>
+      </div>
+      <div class="kpi">
+        <span class="kpi-value">{{ s.articlesTotal }}</span>
+        <span class="kpi-label">łącznie w bazie</span>
+      </div>
+    </div>
+
+    <!-- Wykres: artykuły / dzień -->
+    <section class="card">
+      <h2 class="card-title">Artykuły dziennie (ostatnie 14 dni)</h2>
+      @if (s.articlesPerDay.length) {
+        <div class="bars">
+          @for (d of s.articlesPerDay; track d.day) {
+            <div class="bar-col" [title]="d.count + ' artykułów · ' + dayLabel(d.day)">
+              <div class="bar-track">
+                <div class="bar-fill" [style.height.%]="barHeight(d.count)"></div>
+              </div>
+              <span class="bar-count">{{ d.count }}</span>
+              <span class="bar-day">{{ dayLabel(d.day) }}</span>
+            </div>
+          }
+        </div>
+      } @else {
+        <p class="empty">Brak danych.</p>
+      }
+    </section>
+
+    <!-- Sentyment: dziś vs 7 dni -->
+    <div class="two-col">
+      <section class="card">
+        <h2 class="card-title">Nastrój dziś</h2>
+        <ng-container *ngTemplateOutlet="moodBar; context: { b: s.sentimentToday }"></ng-container>
+      </section>
+      <section class="card">
+        <h2 class="card-title">Nastrój (7 dni)</h2>
+        <ng-container *ngTemplateOutlet="moodBar; context: { b: s.sentimentLast7d }"></ng-container>
+      </section>
+    </div>
+  } @else if (loading()) {
+    <div class="state"><div class="spinner"></div><p>Ładowanie statystyk…</p></div>
+  } @else {
+    <div class="state">
+      <p>Nie udało się pobrać statystyk.</p>
+      <button class="retry" (click)="load()">Spróbuj ponownie</button>
+    </div>
+  }
+</div>
+
+<!-- współdzielony pasek nastroju -->
+<ng-template #moodBar let-b="b">
+  @if (total(b) === 0) {
+    <p class="empty">Brak ocenionych newsów w tym oknie.</p>
+  } @else {
+    <div class="mood">
+      @if (b.positive) { <div class="seg pos" [style.flex-grow]="b.positive" [title]="'Pozytywne: ' + b.positive"></div> }
+      @if (b.neutral) { <div class="seg neu" [style.flex-grow]="b.neutral" [title]="'Neutralne: ' + b.neutral"></div> }
+      @if (b.mixed) { <div class="seg mix" [style.flex-grow]="b.mixed" [title]="'Mieszane: ' + b.mixed"></div> }
+      @if (b.negative) { <div class="seg neg" [style.flex-grow]="b.negative" [title]="'Negatywne: ' + b.negative"></div> }
+    </div>
+    <div class="legend">
+      <span class="lg"><i class="dot pos"></i> {{ b.positive }} poz.</span>
+      <span class="lg"><i class="dot neu"></i> {{ b.neutral }} neu.</span>
+      @if (b.mixed) { <span class="lg"><i class="dot mix"></i> {{ b.mixed }} mix.</span> }
+      <span class="lg"><i class="dot neg"></i> {{ b.negative }} neg.</span>
+    </div>
+  }
+</ng-template>

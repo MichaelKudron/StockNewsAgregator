@@ -1,3 +1,78 @@
+/* ──────────────────────────────────────────────────────────────────────────
+   Motyw: zmienne CSS. Domyślnie ciemny (:root). Jasny = [data-theme="light"].
+   Komponenty mapują swoje lokalne zmienne SCSS na te var(--…), więc przełączenie
+   motywu działa w całej aplikacji bez przebudowy.
+   ────────────────────────────────────────────────────────────────────────── */
+:root {
+  --bg:            #0a0a0c;
+  --bg-card:       #141419;
+  --bg-card-2:     #1c1c23;
+
+  --text-1:        #edf0f8;
+  --text-2:        #7f86a0;
+  --text-3:        #454c63;
+
+  --accent:        #f97316;
+  --accent-hover:  #6aa3f9;
+  --accent-dim:    rgba(249, 115, 22, 0.12);
+  --accent-bdr:    rgba(249, 115, 22, 0.28);
+
+  --border:        rgba(255, 255, 255, 0.07);
+  --border-hover:  rgba(255, 255, 255, 0.13);
+
+  --green:         #27c27a;
+  --green-dim:     rgba(39, 194, 122, 0.10);
+  --green-bdr:     rgba(39, 194, 122, 0.25);
+
+  --red:           #f05252;
+  --red-dim:       rgba(240, 82, 82, 0.10);
+  --red-bdr:       rgba(240, 82, 82, 0.25);
+
+  /* tekst na pomarańczowym przycisku / tło pól formularza */
+  --on-accent:     #0a0a0c;
+  --input-bg:      #0d0d12;
+
+  /* półprzezroczysty pasek nawigacji */
+  --navbar-bg:     rgba(12, 14, 20, 0.85);
+  --hover-soft:    rgba(255, 255, 255, 0.05);
+
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --bg:            #f4f5f8;
+  --bg-card:       #ffffff;
+  --bg-card-2:     #eceff4;
+
+  --text-1:        #14161d;
+  --text-2:        #556074;
+  --text-3:        #99a1b4;
+
+  --accent:        #e2660b;
+  --accent-hover:  #2563eb;
+  --accent-dim:    rgba(226, 102, 11, 0.12);
+  --accent-bdr:    rgba(226, 102, 11, 0.30);
+
+  --border:        rgba(0, 0, 0, 0.10);
+  --border-hover:  rgba(0, 0, 0, 0.18);
+
+  --green:         #15a35c;
+  --green-dim:     rgba(21, 163, 92, 0.12);
+  --green-bdr:     rgba(21, 163, 92, 0.30);
+
+  --red:           #d33a3a;
+  --red-dim:       rgba(211, 58, 58, 0.10);
+  --red-bdr:       rgba(211, 58, 58, 0.30);
+
+  --on-accent:     #ffffff;
+  --input-bg:      #ffffff;
+
+  --navbar-bg:     rgba(255, 255, 255, 0.85);
+  --hover-soft:    rgba(0, 0, 0, 0.05);
+
+  color-scheme: light;
+}
+
 *, *::before, *::after {
   box-sizing: border-box;
 }
@@ -5,11 +80,12 @@
 html, body {
   margin: 0;
   padding: 0;
-  background: #0a0a0c;
-  color: #edf0f8;
+  background: var(--bg);
+  color: var(--text-1);
   font-family: 'IBM Plex Sans', 'Inter', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  transition: background 0.2s ease, color 0.2s ease;
 }
 
 a {

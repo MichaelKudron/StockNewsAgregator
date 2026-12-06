@@ -6,6 +6,7 @@ import {
   inject,
   signal,
   computed,
+  effect,
   ViewChild,
   ElementRef,
 } from '@angular/core';
@@ -18,6 +19,9 @@ import { CompanyView } from '../../core/models/company.model';
 import { ArticleService } from '../../core/services/article.service';
 import { CompanyArticle, MatchLevel, SentimentPoint, NewsItem } from '../../core/models/article.model';
 import { SentimentChartComponent } from '../../shared/sentiment-chart/sentiment-chart.component';
+import { AuthService } from '../../core/services/auth.service';
+import { ThemeService } from '../../core/services/theme.service';
+import { UserContentService } from '../../core/services/user-content.service';
 
 @Component({
   selector: 'app-company-view',
@@ -33,6 +37,20 @@ export class CompanyViewComponent implements OnInit, AfterViewInit, OnDestroy {
   private router = inject(Router);
   private companyService = inject(CompanyService);
   private articleService = inject(ArticleService);
+  private auth = inject(AuthService);
+  private themeService = inject(ThemeService);
+  private userContent = inject(UserContentService);
+
+  isAdmin = this.auth.isAdmin;
+  watchBusy = signal(false);
+
+  constructor() {
+    // Przerysuj wykres TradingView przy zmianie motywu.
+    effect(() => {
+      this.themeService.theme();
+      if (this.viewReady && this.dataReady) this.initTradingView();
+    });
+  }
 
   data = signal<CompanyView | null>(null);
   loading = signal(true);
@@ -106,6 +124,7 @@ export class CompanyViewComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    if (this.auth.isLoggedIn()) this.userContent.loadWatchlist();
     this.route.params
       .pipe(
         switchMap(params => {
@@ -200,7 +219,7 @@ export class CompanyViewComponent implements OnInit, AfterViewInit, OnDestroy {
       symbol: mapping.symbol,
       interval: 'D',
       timezone: 'Europe/Warsaw',
-      theme: 'dark',
+      theme: this.themeService.theme() === 'light' ? 'light' : 'dark',
       style: '1',
       locale: 'pl',
       hide_top_toolbar: false,
@@ -222,6 +241,21 @@ export class CompanyViewComponent implements OnInit, AfterViewInit, OnDestroy {
 
   goToAdmin(): void {
     this.router.navigate(['/company', this.company?.isin, 'admin']);
+  }
+
+  isWatched(): boolean {
+    const isin = this.company?.isin;
+    return isin ? this.userContent.isWatched(isin) : false;
+  }
+
+  toggleWatch(): void {
+    const isin = this.company?.isin;
+    if (!isin || this.watchBusy()) return;
+    this.watchBusy.set(true);
+    this.userContent.toggleWatch(isin).subscribe({
+      next: () => this.watchBusy.set(false),
+      error: () => this.watchBusy.set(false),
+    });
   }
 
   ngOnDestroy(): void {

@@ -8,8 +8,19 @@
   </header>
 
   <div class="panel">
-    <button class="jazda-btn" (click)="jazda()" [disabled]="running()">
-      @if (running()) { <span class="dot-spin"></span> Uruchamiam… } @else { JAZDA }
+    @if (pending() !== null) {
+      <p class="pending">
+        @if (pending() === 0) {
+          Brak artykułów do uzupełnienia — wszystko ma uzasadnienia. ✅
+        } @else {
+          Czeka na uzupełnienie: <strong>{{ pending() }}</strong>
+          {{ pending() === 1 ? 'artykuł' : 'artykułów' }}.
+        }
+      </p>
+    }
+
+    <button class="run-btn" (click)="runBackfill()" [disabled]="running() || pending() === 0">
+      @if (running()) { <span class="dot-spin"></span> Przetwarzanie… } @else { Uruchom przetwarzanie }
     </button>
 
     @if (result()) {

@@ -7,7 +7,10 @@ import {
   SimpleChanges,
   ViewChild,
   ElementRef,
+  inject,
+  effect,
 } from '@angular/core';
+import { ThemeService } from '../../core/services/theme.service';
 
 /**
  * Osadzony wykres TradingView. Przyjmuje symbol (np. "GPW:WIG", "GPW:PKN")
@@ -25,6 +28,14 @@ export class TvChartComponent implements AfterViewInit, OnChanges, OnDestroy {
 
   private script: HTMLScriptElement | null = null;
   private ready = false;
+  private themeService = inject(ThemeService);
+
+  constructor() {
+    effect(() => {
+      this.themeService.theme();
+      if (this.ready) this.render();
+    });
+  }
 
   ngAfterViewInit(): void {
     this.ready = true;
@@ -49,7 +60,7 @@ export class TvChartComponent implements AfterViewInit, OnChanges, OnDestroy {
       symbol: this.symbol,
       interval: 'D',
       timezone: 'Europe/Warsaw',
-      theme: 'dark',
+      theme: this.themeService.theme() === 'light' ? 'light' : 'dark',
       style: '1',
       locale: 'pl',
       hide_top_toolbar: false,

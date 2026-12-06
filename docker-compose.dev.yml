@@ -19,6 +19,9 @@ services:
   ollama:
     ports:
       - "11434:11434"   # lokalnie do debugowania API Ollamy
+  authservice:
+    ports:
+      - "18085:8085"   # host 18085 do debugowania AuthService
   companyservice:
     ports:
       - "18081:8081"   # host 18081 (8081 bywa zarezerwowany przez WinNAT na Windows)

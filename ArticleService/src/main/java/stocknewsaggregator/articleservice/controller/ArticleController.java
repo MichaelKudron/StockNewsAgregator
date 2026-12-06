@@ -16,6 +16,7 @@ import stocknewsaggregator.articleservice.service.matching.MatchingArticleCompan
 import stocknewsaggregator.articleservice.service.download.ArticleDownloadService;
 import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -49,6 +50,11 @@ public class ArticleController {
     public ResponseEntity<ArticleDto> GetArticleById(@PathVariable UUID id) {
         return ResponseEntity.ok(articleService.GetArticleById(id));
     }
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> DeleteArticle(@PathVariable UUID id) {
+        articleService.DeleteArticle(id);
+        return ResponseEntity.noContent().build();
+    }
     @GetMapping("/company/{id}")
     public ResponseEntity<List<CompanyArticleDto>> GetArticlesByCompany(@PathVariable UUID id) {
         return ResponseEntity.ok(articleService.GetArticlesByCompanyId(id));
@@ -71,6 +77,11 @@ public class ArticleController {
     @PostMapping("/reprocess")
     public ResponseEntity<ReprocessResultDto> reprocess() {
         return ResponseEntity.accepted().body(reprocessService.backfillMissingRationale());
+    }
+    // Ile artykułów czeka na uzupełnienie uzasadnień — do podglądu na stronie reprocess.
+    @GetMapping("/reprocess/pending")
+    public ResponseEntity<java.util.Map<String, Integer>> reprocessPending() {
+        return ResponseEntity.ok(java.util.Map.of("pending", reprocessService.countPendingRationale()));
     }
     @GetMapping("/sentiment-summary")
     public ResponseEntity<SummaryDto> getSummary() {
@@ -98,5 +109,13 @@ public class ArticleController {
     @GetMapping("/trending-companies")
     public ResponseEntity<List<TrendingCompanyDto>> getTrendingCompanies() {
         return ResponseEntity.ok(articleService.GetTrendingCompanies());
+    }
+    @GetMapping("/stats")
+    public ResponseEntity<stocknewsaggregator.articleservice.dto.StatsDto> getStats() {
+        return ResponseEntity.ok(articleService.GetStats());
+    }
+    @GetMapping("/pipeline-status")
+    public ResponseEntity<stocknewsaggregator.articleservice.dto.PipelineStatusDto> getPipelineStatus() {
+        return ResponseEntity.ok(articleService.GetPipelineStatus());
     }
 }

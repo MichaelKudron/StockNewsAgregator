@@ -1,0 +1,134 @@
+.page {
+  padding: 2rem;
+  max-width: 1100px;
+  margin: 0 auto;
+
+  @media (max-width: 680px) { padding: 1rem 1rem 3rem; }
+}
+
+.head { margin-bottom: 1.5rem; }
+.title { font-size: 1.6rem; font-weight: 600; color: var(--text-1); }
+.sub { margin-top: 0.4rem; font-size: 0.9rem; color: var(--text-2); }
+
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 4rem 1rem;
+  color: var(--text-2);
+}
+.spinner {
+  width: 26px; height: 26px;
+  border: 3px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.retry {
+  padding: 0.5rem 1.1rem;
+  color: var(--on-accent);
+  background: var(--accent);
+  border: none; border-radius: 8px; cursor: pointer; font-weight: 600;
+}
+
+/* KPI */
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.2rem;
+
+  @media (max-width: 560px) { grid-template-columns: 1fr; }
+}
+.kpi {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1.2rem 1.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+.kpi-value { font-size: 2rem; font-weight: 700; color: var(--accent); line-height: 1; }
+.kpi-label { font-size: 0.82rem; color: var(--text-2); }
+
+/* Karty */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1.3rem 1.4rem;
+  margin-bottom: 1.2rem;
+}
+.card-title { font-size: 0.95rem; font-weight: 600; color: var(--text-1); margin-bottom: 1.1rem; }
+.empty { font-size: 0.86rem; color: var(--text-3); }
+
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.2rem;
+
+  .card { margin-bottom: 0; }
+
+  @media (max-width: 680px) { grid-template-columns: 1fr; }
+}
+
+/* Wykres słupkowy artykuły/dzień */
+.bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  height: 180px;
+}
+.bar-col {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  height: 100%;
+}
+.bar-track {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  min-height: 0;
+}
+.bar-fill {
+  width: 100%;
+  background: linear-gradient(to top, var(--accent), color-mix(in srgb, var(--accent) 55%, transparent));
+  border-radius: 6px 6px 0 0;
+  transition: height 0.3s ease;
+}
+.bar-count { font-size: 0.72rem; color: var(--text-2); }
+.bar-day { font-size: 0.68rem; color: var(--text-3); }
+
+/* Pasek nastroju */
+.mood {
+  display: flex;
+  height: 22px;
+  border-radius: 7px;
+  overflow: hidden;
+  background: var(--bg-card-2);
+}
+.seg { height: 100%; }
+.seg.pos { background: var(--green); }
+.seg.neu { background: var(--text-3); }
+.seg.mix { background: var(--accent); }
+.seg.neg { background: var(--red); }
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  margin-top: 0.8rem;
+}
+.lg { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.8rem; color: var(--text-2); }
+.dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.dot.pos { background: var(--green); }
+.dot.neu { background: var(--text-3); }
+.dot.mix { background: var(--accent); }
+.dot.neg { background: var(--red); }

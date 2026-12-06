@@ -36,6 +36,43 @@
     </div>
   </header>
 
+  <!-- Filtry -->
+  @if (!loading() && !error() && news().length) {
+    <div class="filters">
+      <div class="search">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input
+          type="text"
+          placeholder="Szukaj w tytule i streszczeniu…"
+          [ngModel]="query()"
+          (ngModelChange)="setQuery($event)"
+        />
+      </div>
+
+      <select class="filter-select" [ngModel]="sentiment()" (ngModelChange)="setSentiment($event)" aria-label="Sentyment">
+        <option value="all">Każdy sentyment</option>
+        <option value="POSITIVE">Pozytywny</option>
+        <option value="NEUTRAL">Neutralny</option>
+        <option value="NEGATIVE">Negatywny</option>
+        <option value="MIXED">Mieszany</option>
+      </select>
+
+      <select class="filter-select" [ngModel]="source()" (ngModelChange)="setSource($event)" aria-label="Źródło">
+        <option value="all">Każde źródło</option>
+        @for (src of sources(); track src) {
+          <option [value]="src">{{ src }}</option>
+        }
+      </select>
+
+      @if (hasActiveFilters()) {
+        <button class="clear-btn" (click)="clearFilters()">Wyczyść</button>
+      }
+
+      <span class="result-count">{{ filtered().length }} z {{ news().length }}</span>
+    </div>
+  }
+
   <!-- Szablon badge'a sentymentu -->
   <ng-template #sentBadge let-s>
     @if (s === 'positive') {
@@ -63,6 +100,11 @@
   } @else if (!news().length) {
     <div class="state-center">
       <p class="state-text">Brak wiadomości.</p>
+    </div>
+  } @else if (!filtered().length) {
+    <div class="state-center">
+      <p class="state-text">Brak wyników dla wybranych filtrów.</p>
+      <button class="clear-btn" (click)="clearFilters()">Wyczyść filtry</button>
     </div>
   } @else if (view() === 'grid') {
     <!-- ── Widok kafelkowy ── -->
@@ -124,9 +166,9 @@
     </ul>
   }
 
-  @if (!loading() && !error() && news().length) {
+  @if (!loading() && !error() && filtered().length) {
     <app-pagination
-      [total]="news().length"
+      [total]="filtered().length"
       [pageSize]="pageSize()"
       [page]="page()"
       (pageChange)="onPageChange($event)"

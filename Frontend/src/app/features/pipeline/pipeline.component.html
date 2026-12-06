@@ -1,0 +1,78 @@
+<div class="page">
+  <header class="head">
+    <div>
+      <h1 class="title">Stan pipeline'u</h1>
+      <p class="sub">Przegląd przetwarzania artykułów: pobieranie → wiązanie → analiza.</p>
+    </div>
+    <button class="refresh" (click)="load()" [disabled]="loading()" title="Odśwież">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/>
+        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+      </svg>
+      Odśwież
+    </button>
+  </header>
+
+  @if (status(); as s) {
+
+    <!-- Etapy pipeline'u -->
+    <div class="stages">
+      <div class="stage">
+        <span class="stage-num">{{ s.fetched }}</span>
+        <span class="stage-name">Pobrane</span>
+        <span class="stage-desc">czekają na wiązanie</span>
+      </div>
+      <div class="arrow">→</div>
+      <div class="stage">
+        <span class="stage-num">{{ s.matched }}</span>
+        <span class="stage-name">Powiązane</span>
+        <span class="stage-desc">czekają na analizę</span>
+      </div>
+      <div class="arrow">→</div>
+      <div class="stage ok">
+        <span class="stage-num">{{ s.processed }}</span>
+        <span class="stage-name">Przetworzone</span>
+        <span class="stage-desc">z sentymentem</span>
+      </div>
+      <div class="stage muted">
+        <span class="stage-num">{{ s.unmatched }}</span>
+        <span class="stage-name">Niepowiązane</span>
+        <span class="stage-desc">brak spółki GPW</span>
+      </div>
+    </div>
+
+    <!-- Szczegóły -->
+    <div class="cards">
+      <div class="card">
+        <span class="card-label">Artykułów w bazie</span>
+        <span class="card-value">{{ s.articlesTotal }}</span>
+      </div>
+      <div class="card">
+        <span class="card-label">Ostatnie pobranie</span>
+        <span class="card-value sm">
+          {{ s.lastFetchedAt ? (s.lastFetchedAt | date:'d MMM y, HH:mm') : '—' }}
+        </span>
+      </div>
+      <div class="card">
+        <span class="card-label">Powiązań spółek</span>
+        <span class="card-value">{{ s.linksTotal }}</span>
+      </div>
+      <div class="card">
+        <span class="card-label">Pokrycie uzasadnieniami</span>
+        <span class="card-value">{{ rationalePct() }}%</span>
+        <div class="progress">
+          <div class="progress-fill" [style.width.%]="rationalePct()"></div>
+        </div>
+        <span class="card-foot">{{ s.linksWithRationale }} / {{ s.linksTotal }} powiązań</span>
+      </div>
+    </div>
+  } @else if (loading()) {
+    <div class="state"><div class="spinner"></div><p>Ładowanie…</p></div>
+  } @else {
+    <div class="state">
+      <p>Nie udało się pobrać stanu.</p>
+      <button class="refresh" (click)="load()">Spróbuj ponownie</button>
+    </div>
+  }
+</div>

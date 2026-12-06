@@ -1,21 +1,21 @@
 // ── Tokens ──────────────────────────────────────────────────────────────────
-$bg:           #0a0a0c;
-$bg-card:      #141419;
-$bg-card-2:    #1c1c23;
-$border:       rgba(255,255,255,0.07);
-$border-hover: rgba(255,255,255,0.13);
-$text-1:       #edf0f8;
-$text-2:       #7f86a0;
-$text-3:       #454c63;
-$accent:       #f97316;
-$accent-dim:   rgba(249,115,22,0.12);
-$accent-bdr:   rgba(249,115,22,0.28);
-$green:        #27c27a;
-$green-dim:    rgba(39,194,122,0.1);
-$green-bdr:    rgba(39,194,122,0.25);
-$red:          #f05252;
-$red-dim:      rgba(240,82,82,0.1);
-$red-bdr:      rgba(240,82,82,0.25);
+$bg: var(--bg);
+$bg-card: var(--bg-card);
+$bg-card-2: var(--bg-card-2);
+$border: var(--border);
+$border-hover: var(--border-hover);
+$text-1: var(--text-1);
+$text-2: var(--text-2);
+$text-3: var(--text-3);
+$accent: var(--accent);
+$accent-dim: var(--accent-dim);
+$accent-bdr: var(--accent-bdr);
+$green: var(--green);
+$green-dim: var(--green-dim);
+$green-bdr: var(--green-bdr);
+$red: var(--red);
+$red-dim: var(--red-dim);
+$red-bdr: var(--red-bdr);
 $r:            10px;
 $r-lg:         14px;
 
@@ -181,6 +181,31 @@ $r-lg:         14px;
   &:hover {
     background: rgba(249,115,22,0.2);
     border-color: rgba(249,115,22,0.45);
+  }
+}
+
+.watch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  font-size: 0.8rem;
+  font-family: inherit;
+  font-weight: 500;
+  color: $text-2;
+  background: transparent;
+  border: 1px solid $border;
+  border-radius: $r;
+  padding: 0.28rem 0.7rem;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+
+  &:hover:not(:disabled) { color: $text-1; border-color: $border-hover; }
+  &:disabled { opacity: 0.6; cursor: not-allowed; }
+
+  &.active {
+    color: $accent;
+    background: $accent-dim;
+    border-color: $accent-bdr;
   }
 }
 

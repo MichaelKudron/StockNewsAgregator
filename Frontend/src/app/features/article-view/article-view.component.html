@@ -86,8 +86,66 @@
           </svg>
           Czytaj w źródle
         </a>
+
+        <button class="bookmark-btn" [class.active]="isBookmarked()" (click)="toggleBookmark()"
+                [disabled]="bookmarkBusy()" [title]="isBookmarked() ? 'Usuń z zapisanych' : 'Zapisz na później'">
+          <svg width="13" height="13" viewBox="0 0 24 24" [attr.fill]="isBookmarked() ? 'currentColor' : 'none'"
+               stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+          </svg>
+          {{ isBookmarked() ? 'Zapisany' : 'Zapisz' }}
+        </button>
+
+        @if (isAdmin()) {
+          <button class="delete-btn" (click)="deleteArticle()" [disabled]="deleting()">
+            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24"
+              fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3 6 5 6 21 6"/>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+            </svg>
+            {{ deleting() ? 'Usuwanie…' : 'Usuń artykuł' }}
+          </button>
+        }
       </footer>
     </article>
+
+    <!-- Komentarze -->
+    <section class="comments">
+      <h2 class="comments-title">Komentarze ({{ comments().length }})</h2>
+
+      <div class="comment-form">
+        <textarea
+          rows="3"
+          placeholder="Napisz komentarz…"
+          [ngModel]="newComment()"
+          (ngModelChange)="newComment.set($event)"
+          [disabled]="commentBusy()"
+          maxlength="2000"
+        ></textarea>
+        <button class="comment-submit" (click)="addComment()" [disabled]="commentBusy() || !newComment().trim()">
+          {{ commentBusy() ? 'Wysyłanie…' : 'Dodaj komentarz' }}
+        </button>
+      </div>
+
+      @if (comments().length) {
+        <ul class="comment-list">
+          @for (c of comments(); track c.id) {
+            <li class="comment">
+              <div class="comment-head">
+                <span class="comment-author">{{ c.username }}</span>
+                <span class="comment-date">{{ c.createdAt | date:'d MMM y, HH:mm' }}</span>
+                @if (c.mine || isAdmin()) {
+                  <button class="comment-del" (click)="deleteComment(c.id)" title="Usuń komentarz">Usuń</button>
+                }
+              </div>
+              <p class="comment-body">{{ c.content }}</p>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="comment-empty">Brak komentarzy. Bądź pierwszy!</p>
+      }
+    </section>
   }
 
 </div>

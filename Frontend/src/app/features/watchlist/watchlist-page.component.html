@@ -1,0 +1,38 @@
+<div class="page">
+  <header class="head">
+    <h1 class="title">Obserwowane spółki</h1>
+    <p class="sub">Spółki, które śledzisz. Szybki dostęp do ich stron i nastrojów.</p>
+  </header>
+
+  @if (loading()) {
+    <div class="state"><div class="spinner"></div><p>Ładowanie…</p></div>
+  } @else if (error()) {
+    <div class="state">
+      <p>Nie udało się pobrać listy.</p>
+      <button class="retry" (click)="load()">Spróbuj ponownie</button>
+    </div>
+  } @else if (!companies().length) {
+    <div class="state empty">
+      <p>Nie obserwujesz jeszcze żadnej spółki.</p>
+      <a class="retry" routerLink="/spolki">Przeglądaj spółki</a>
+    </div>
+  } @else {
+    <div class="grid">
+      @for (c of companies(); track c.isin) {
+        <div class="card">
+          <a class="card-main" [routerLink]="['/company', c.isin]">
+            <span class="card-ticker">{{ c.ticker }}</span>
+            <span class="card-name">{{ c.name }}</span>
+            @if (c.sector) { <span class="card-sector">{{ c.sector }}</span> }
+          </a>
+          <button class="unwatch" (click)="unwatch(c.isin)" title="Przestań obserwować">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"
+                 stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+            </svg>
+          </button>
+        </div>
+      }
+    </div>
+  }
+</div>

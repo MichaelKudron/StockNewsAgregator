@@ -17,6 +17,7 @@ public interface ArticleCompanyLinkRepository extends JpaRepository<ArticleCompa
     List<ArticleCompanyLink> findByArticleIdIn(Collection<UUID> articleIds);
     List<ArticleCompanyLink> findByCreatedAtAfter(LocalDateTime since);
     void deleteByArticleIdIn(Collection<UUID> articleIds);
+    void deleteByArticleId(UUID articleId);
 
     @Query("""
         select l.companyId as companyId, count(l) as count
@@ -50,4 +51,18 @@ public interface ArticleCompanyLinkRepository extends JpaRepository<ArticleCompa
         order by day
     """, nativeQuery = true)
     List<SentimentDayCount> sentimentTimelineByCompany(@Param("companyId") UUID companyId);
+
+    // Liczba powiązań, które mają już uzasadnienie (do stanu pipeline'u).
+    @Query("select count(l) from ArticleCompanyLink l where l.rationale is not null and l.rationale <> ''")
+    long countWithRationale();
+
+    // Rozkład sentymentu powiązań dla artykułów opublikowanych w oknie [start, end).
+    @Query(value = """
+        select l.sentiment as sentiment, count(*) as count
+        from article_company_link l
+        join article a on a.id = l.article_id
+        where a.published_at >= :start and a.published_at < :end and l.sentiment is not null
+        group by l.sentiment
+    """, nativeQuery = true)
+    List<SentimentCount> sentimentBreakdown(@Param("start") LocalDateTime start, @Param("end") LocalDateTime end);
 }

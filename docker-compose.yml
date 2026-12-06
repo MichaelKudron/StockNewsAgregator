@@ -76,6 +76,29 @@ services:
         condition: service_started
 
 
+  authservice:
+    image: ghcr.io/michaelkudron/stocknewsagregator-authservice:latest
+    restart: unless-stopped
+
+    labels:
+      com.centurylinklabs.watchtower.enable: "true"
+
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/auth
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      APP_ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      APP_ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+
+    expose:
+      - "8085"
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+
   companyservice:
     image: ghcr.io/michaelkudron/stocknewsagregator-companyservice:latest
     restart: unless-stopped
@@ -139,6 +162,8 @@ services:
     environment:
       GATEWAY_ARTICLE_URI: http://articleservice:8080
       GATEWAY_COMPANY_URI: http://companyservice:8081
+      GATEWAY_AUTH_URI: http://authservice:8085
+      JWT_SECRET: ${JWT_SECRET}
 
     expose:
       - "8080"

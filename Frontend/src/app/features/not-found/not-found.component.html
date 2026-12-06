@@ -1,0 +1,14 @@
+<div class="nf">
+  <div class="nf-code">404</div>
+  <h1 class="nf-title">Nie znaleziono strony</h1>
+  <p class="nf-sub">Adres, który otworzyłeś, nie istnieje albo został przeniesiony.</p>
+
+  <div class="nf-actions">
+    <button type="button" class="btn btn-ghost" (click)="goBack()">Wróć</button>
+    @if (isLoggedIn()) {
+      <a class="btn btn-primary" routerLink="/pulpit">Przejdź do pulpitu</a>
+    } @else {
+      <a class="btn btn-primary" routerLink="/">Strona główna</a>
+    }
+  </div>
+</div>

@@ -7,7 +7,10 @@ import {
   SimpleChanges,
   ViewChild,
   ElementRef,
+  inject,
+  effect,
 } from '@angular/core';
+import { ThemeService } from '../../core/services/theme.service';
 
 /**
  * Kompaktowy wykres TradingView ("mini symbol overview") — sparkline do kafelków spółek.
@@ -30,6 +33,15 @@ export class TvMiniChartComponent implements AfterViewInit, OnChanges, OnDestroy
 
   private script: HTMLScriptElement | null = null;
   private ready = false;
+  private themeService = inject(ThemeService);
+
+  constructor() {
+    // Przerysuj wykres, gdy zmieni się motyw (jasny/ciemny).
+    effect(() => {
+      this.themeService.theme();
+      if (this.ready) this.render();
+    });
+  }
 
   ngAfterViewInit(): void {
     this.ready = true;
@@ -67,7 +79,7 @@ export class TvMiniChartComponent implements AfterViewInit, OnChanges, OnDestroy
       chartOnly: true,
       dateRange: this.dateRange,
       noTimeScale: true,
-      colorTheme: 'dark',
+      colorTheme: this.themeService.theme() === 'light' ? 'light' : 'dark',
       isTransparent: true,
       autosize: true,
       locale: 'pl',

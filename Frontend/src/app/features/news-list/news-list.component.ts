@@ -1,5 +1,6 @@
 import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { RouterLink, ActivatedRoute } from '@angular/router';
 import { ArticleService } from '../../core/services/article.service';
 import { CompanyService } from '../../core/services/company.service';
@@ -7,6 +8,7 @@ import { NewsItem } from '../../core/models/article.model';
 import { PaginationComponent } from '../../shared/pagination/pagination.component';
 
 type ViewMode = 'grid' | 'list';
+type SentimentFilter = 'all' | 'POSITIVE' | 'NEGATIVE' | 'NEUTRAL' | 'MIXED';
 const VIEW_KEY = 'signalhub.newsView';
 
 interface CompanyHeader {
@@ -18,7 +20,7 @@ interface CompanyHeader {
 @Component({
   selector: 'app-news-list',
   standalone: true,
-  imports: [CommonModule, DatePipe, RouterLink, PaginationComponent],
+  imports: [CommonModule, DatePipe, FormsModule, RouterLink, PaginationComponent],
   templateUrl: './news-list.component.html',
   styleUrl: './news-list.component.scss',
 })
@@ -36,13 +38,43 @@ export class NewsListComponent implements OnInit {
 
   view = signal<ViewMode>(this.loadView());
 
+  // ── Filtry (po stronie klienta, na wczytanej liście) ──
+  query = signal('');
+  sentiment = signal<SentimentFilter>('all');
+  source = signal<string>('all');
+
+  /** Lista unikalnych źródeł do selektora. */
+  sources = computed(() =>
+    [...new Set(this.news().map(n => n.sourceCode).filter(Boolean))].sort()
+  );
+
+  /** Lista po zastosowaniu filtrów. */
+  filtered = computed(() => {
+    const q = this.query().trim().toLowerCase();
+    const sen = this.sentiment();
+    const src = this.source();
+    return this.news().filter(n => {
+      if (sen !== 'all' && (n.sentiment ?? '').toUpperCase() !== sen) return false;
+      if (src !== 'all' && n.sourceCode !== src) return false;
+      if (q) {
+        const hay = `${n.title} ${n.summary ?? ''}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  });
+
+  hasActiveFilters = computed(
+    () => this.query().trim() !== '' || this.sentiment() !== 'all' || this.source() !== 'all'
+  );
+
   // w kaflach mieści się więcej na stronę (4 kolumny) niż w liście
   pageSize = computed(() => (this.view() === 'grid' ? 12 : 10));
   page = signal(0);
 
   pageItems = computed(() => {
     const start = this.page() * this.pageSize();
-    return this.news().slice(start, start + this.pageSize());
+    return this.filtered().slice(start, start + this.pageSize());
   });
 
   ngOnInit(): void {
@@ -85,6 +117,16 @@ export class NewsListComponent implements OnInit {
     try {
       localStorage.setItem(VIEW_KEY, mode);
     } catch { /* prywatny tryb / brak dostępu — trudno */ }
+  }
+
+  setQuery(v: string): void { this.query.set(v); this.page.set(0); }
+  setSentiment(v: SentimentFilter): void { this.sentiment.set(v); this.page.set(0); }
+  setSource(v: string): void { this.source.set(v); this.page.set(0); }
+  clearFilters(): void {
+    this.query.set('');
+    this.sentiment.set('all');
+    this.source.set('all');
+    this.page.set(0);
   }
 
   onPageChange(p: number): void {

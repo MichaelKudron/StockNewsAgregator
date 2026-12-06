@@ -9,10 +9,11 @@ import stocknewsaggregator.companyservice.mapper.CompanyMapper;
 import stocknewsaggregator.companyservice.repository.CompanyAliasRepository;
 import stocknewsaggregator.companyservice.repository.CompanyRepository;
 import lombok.AllArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -29,8 +30,9 @@ public class CompanyServiceImpl implements CompanyService {
 
     @Override
     public CompanyDto GetCompany(String isin) {
-        Optional<Company> company = companyRepository.findByIsin(isin);
-        return CompanyMapper.CompanyToCompanyDto(company.get());
+        Company company = companyRepository.findByIsin(isin)
+                .orElseThrow(() -> notFound(isin));
+        return CompanyMapper.CompanyToCompanyDto(company);
     }
 
     @Override
@@ -42,7 +44,8 @@ public class CompanyServiceImpl implements CompanyService {
 
     @Override
     public CompanyDto UpdateCompany(CompanyDto companyDto) {
-        Company company = companyRepository.findByIsin(companyDto.getIsin()).get();
+        Company company = companyRepository.findByIsin(companyDto.getIsin())
+                .orElseThrow(() -> notFound(companyDto.getIsin()));
         company.setName(companyDto.getName());
         company.setShortName(companyDto.getShortName());
         company.setMarket(companyDto.getMarket());
@@ -58,8 +61,9 @@ public class CompanyServiceImpl implements CompanyService {
 
     @Override
     public void DeleteCompany(String isin) {
-        Optional<Company> company = companyRepository.findByIsin(isin);
-        companyRepository.delete(company.get());
+        Company company = companyRepository.findByIsin(isin)
+                .orElseThrow(() -> notFound(isin));
+        companyRepository.delete(company);
     }
 
     @Override
@@ -78,7 +82,13 @@ public class CompanyServiceImpl implements CompanyService {
 
     @Override
     public MatchingCompanyDto GetMatchingCompany(String id) {
-        return CompanyMapper.CompanyToMatchingCompanyDto(companyRepository.findById(UUID.fromString(id)).get());
+        Company company = companyRepository.findById(UUID.fromString(id))
+                .orElseThrow(() -> notFound(id));
+        return CompanyMapper.CompanyToMatchingCompanyDto(company);
+    }
+
+    private ResponseStatusException notFound(String key) {
+        return new ResponseStatusException(HttpStatus.NOT_FOUND, "Nie znaleziono spółki: " + key);
     }
 
     @Override
