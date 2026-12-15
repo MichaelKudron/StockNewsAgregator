@@ -1,0 +1,106 @@
+<div class="page">
+  <header class="head">
+    <h1 class="title">Moje newsy</h1>
+    <p class="sub">Powiadomienia z obserwowanych spółek oraz artykuły zapisane na później.</p>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button
+      type="button" role="tab" class="tab"
+      [class.active]="tab() === 'powiadomienia'"
+      [attr.aria-selected]="tab() === 'powiadomienia'"
+      (click)="setTab('powiadomienia')"
+    >
+      Z obserwowanych
+      @if (notifications().length) { <span class="count">{{ notifications().length }}</span> }
+    </button>
+    <button
+      type="button" role="tab" class="tab"
+      [class.active]="tab() === 'zapisane'"
+      [attr.aria-selected]="tab() === 'zapisane'"
+      (click)="setTab('zapisane')"
+    >
+      Zapisane
+      @if (saved().length) { <span class="count">{{ saved().length }}</span> }
+    </button>
+  </div>
+
+  <!-- ── ZAKŁADKA: Z OBSERWOWANYCH ── -->
+  @if (tab() === 'powiadomienia') {
+    @if (notifLoading()) {
+      <div class="state"><div class="spinner"></div><p>Ładowanie…</p></div>
+    } @else if (!notifications().length) {
+      <div class="state">
+        <p>Brak newsów z obserwowanych spółek.</p>
+        <a class="retry" routerLink="/obserwowane">Wybierz spółki do obserwowania</a>
+      </div>
+    } @else {
+      <ul class="list">
+        @for (n of notifications(); track n.id) {
+          <li class="card">
+            <a class="card-main" [routerLink]="['/article', n.id]">
+              <div class="card-meta">
+                <span class="sent-badge" [class]="sentClass(n.sentiment)">
+                  @switch (sentClass(n.sentiment)) {
+                    @case ('pos') { Pozytywny } @case ('neg') { Negatywny }
+                    @case ('neu') { Neutralny } @case ('mix') { Mieszany }
+                    @default { Bez analizy }
+                  }
+                </span>
+                <span class="source-badge">{{ n.sourceCode }}</span>
+                <span class="card-date">{{ n.publishedAt | date:'d MMM y, HH:mm' }}</span>
+              </div>
+              <h2 class="card-title">{{ n.title }}</h2>
+              @if (n.summary) { <p class="card-summary">{{ n.summary }}</p> }
+              @if (n.companies.length) {
+                <div class="chips">
+                  @for (c of n.companies; track c.isin) {
+                    <span class="chip" [title]="c.name">{{ c.ticker }}</span>
+                  }
+                </div>
+              }
+            </a>
+          </li>
+        }
+      </ul>
+    }
+  }
+
+  <!-- ── ZAKŁADKA: ZAPISANE ── -->
+  @if (tab() === 'zapisane') {
+    @if (savedLoading()) {
+      <div class="state"><div class="spinner"></div><p>Ładowanie…</p></div>
+    } @else if (savedError()) {
+      <div class="state">
+        <p>Nie udało się pobrać listy.</p>
+        <button class="retry" (click)="loadSaved()">Spróbuj ponownie</button>
+      </div>
+    } @else if (!saved().length) {
+      <div class="state">
+        <p>Nie masz jeszcze zapisanych artykułów.</p>
+        <a class="retry" routerLink="/news">Przeglądaj newsy</a>
+      </div>
+    } @else {
+      <ul class="list">
+        @for (a of saved(); track a.id) {
+          <li class="card">
+            <a class="card-main" [routerLink]="['/article', a.id]">
+              <div class="card-meta">
+                <span class="source-badge">{{ a.sourceCode }}</span>
+                <span class="card-date">{{ a.publishedAt | date:'d MMM y, HH:mm' }}</span>
+              </div>
+              <h2 class="card-title">{{ a.title }}</h2>
+              @if (a.summary) { <p class="card-summary">{{ a.summary }}</p> }
+            </a>
+            <button class="remove" (click)="removeSaved(a.id)" title="Usuń z zapisanych">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"
+                   stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
+                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+              </svg>
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  }
+</div>

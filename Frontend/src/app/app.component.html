@@ -11,7 +11,7 @@
       <a routerLink="/news" routerLinkActive="active">Newsy</a>
       <a routerLink="/statystyki" routerLinkActive="active">Statystyki</a>
       <a routerLink="/obserwowane" routerLinkActive="active">Obserwowane</a>
-      <a routerLink="/zapisane" routerLinkActive="active">Zapisane</a>
+      <a routerLink="/moje-newsy" routerLinkActive="active">Moje newsy</a>
     }
     @if (isAdmin()) {
       <a routerLink="/import" routerLinkActive="active">Import</a>
@@ -21,6 +21,10 @@
   </div>
 
   <div class="nav-auth">
+    @if (isLoggedIn()) {
+      <app-notification-bell />
+    }
+
     <button
       type="button"
       class="theme-toggle"

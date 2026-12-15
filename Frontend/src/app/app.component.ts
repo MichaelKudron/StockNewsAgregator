@@ -3,11 +3,13 @@ import { RouterOutlet, RouterLink, RouterLinkActive, Router } from '@angular/rou
 import { AuthService } from './core/services/auth.service';
 import { ThemeService } from './core/services/theme.service';
 import { UserContentService } from './core/services/user-content.service';
+import { NotificationService } from './core/services/notification.service';
+import { NotificationBellComponent } from './shared/notification-bell/notification-bell.component';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, NotificationBellComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',
 })
@@ -16,6 +18,7 @@ export class AppComponent {
   private router = inject(Router);
   private themeService = inject(ThemeService);
   private userContent = inject(UserContentService);
+  private notifications = inject(NotificationService);
 
   isLoggedIn = this.auth.isLoggedIn;
   isAdmin = this.auth.isAdmin;
@@ -30,6 +33,7 @@ export class AppComponent {
   logout(): void {
     this.auth.logout();
     this.userContent.clear();
+    this.notifications.clear();
     this.router.navigateByUrl('/');
   }
 }

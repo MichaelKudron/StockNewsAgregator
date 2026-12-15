@@ -58,12 +58,14 @@ export const routes: Routes = [
     title: 'Obserwowane — SignalHub',
   },
   {
-    path: 'zapisane',
+    path: 'moje-newsy',
     canActivate: [authGuard],
     loadComponent: () =>
-      import('./features/bookmarks/bookmarks-page.component').then(m => m.BookmarksPageComponent),
-    title: 'Zapisane — SignalHub',
+      import('./features/my-news/my-news-page.component').then(m => m.MyNewsPageComponent),
+    title: 'Moje newsy — SignalHub',
   },
+  // stary odnośnik — przekierowanie na „Moje newsy"
+  { path: 'zapisane', redirectTo: 'moje-newsy', pathMatch: 'full' },
   {
     path: 'company/:isin/news',
     canActivate: [authGuard],
