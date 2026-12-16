@@ -61,8 +61,12 @@ export class NotificationService {
 
   /** Oznacza wszystkie aktualne powiadomienia jako przeczytane. */
   markAllSeen(): void {
-    const next = new Set(this.seenIds());
-    for (const n of this.items()) next.add(n.id);
+    const seen = this.seenIds();
+    const toAdd = this.items().filter(n => !seen.has(n.id));
+    // Nic nowego → nie ruszaj sygnału (inaczej nowy Set re-triggeruje effect = pętla).
+    if (toAdd.length === 0) return;
+    const next = new Set(seen);
+    for (const n of toAdd) next.add(n.id);
     this.persist(next);
   }
 
